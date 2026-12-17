@@ -1,0 +1,9 @@
+import {useEffect,useState} from 'react'
+import type {ParamDef} from '../model'
+export function Parameter({definition:d,value,onChange}:{definition:ParamDef;value:number;onChange:(n:number)=>void}){
+ const [draft,setDraft]=useState(String(value)),[error,setError]=useState(''),step=d.step||1
+ useEffect(()=>{setDraft(String(value));setError('')},[value])
+ const valid=(v:number)=>Number.isFinite(v)&&v>=d.min&&v<=d.max
+ const commit=()=>{if(draft===String(value))return;const n=Number(draft);if(draft.trim()&&valid(n)){const v=Number((Math.round((n-d.min)/step)*step+d.min).toPrecision(12));onChange(Math.max(d.min,Math.min(d.max,v)));setDraft(String(v));setError('')}else setError(`请输入 ${d.min}～${d.max} 之间的数值`)}
+ return <label className="parameter"><span className="param-heading"><span>{d.label}</span><small>{d.unit}</small></span>{d.options?<select aria-label={d.label} value={value} onChange={e=>onChange(Number(e.target.value))}>{d.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:<><div className="param-input-row"><input aria-label={d.label} type="range" min={d.min} max={d.max} step={Math.abs((value-d.min)/step-Math.round((value-d.min)/step))<1e-7?step:'any'} value={value} onChange={e=>onChange(Number(e.target.value))}/><input aria-label={`${d.label}数值`} type="number" min={d.min} max={d.max} step={step} value={draft} aria-invalid={!!error} onChange={e=>{const s=e.target.value,n=Number(s);setDraft(s);setError('');if(s.trim()&&valid(n)&&Math.abs((n-d.min)/step-Math.round((n-d.min)/step))<1e-7)onChange(n)}} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter'){commit();e.currentTarget.blur()}}}/></div><span className="param-range"><span>{d.min}</span><span>{d.max}</span></span>{error&&<span className="param-error" role="alert">{error}</span>}</>}</label>
+}

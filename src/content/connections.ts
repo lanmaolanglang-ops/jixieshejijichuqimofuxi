@@ -1,0 +1,133 @@
+import type { Chapter } from '../model'
+
+export const connectionChapters: Chapter[] = [
+  {
+    id: 'fatigue', number: 8, title: '机械零件设计概论', shortTitle: '设计与疲劳', lab: 'fatigue',
+    subtitle: '从失效形式、载荷循环与材料能力选择设计准则',
+    objective: '能区分强度、刚度、耐磨与可靠性要求，分解变应力循环，说明疲劳裂纹形成条件，并在明确修正疲劳极限的前提下使用简化Goodman准则。',
+    topics: ['失效', '设计准则', '静强度', '刚度', '疲劳', '应力幅', '平均应力', '循环特征', '安全系数', 'Goodman', '标准化', '应力集中'],
+    source: '陶平《机械设计基础》第2版，第8章，PDF章首页第118页（扫描件，公式系数待逐页核验）；课件第8章末页第29页要求自学8.4、8.5，仅为学习任务线索，不能据此推断考试范围。', page: 118, priority: '基础理解',
+    principle: [
+      { title: '设计从失效形式开始', body: '机械零件可能因断裂、过大变形、磨损、腐蚀或振动失去功能。设计时先识别主导失效，再选择强度、刚度、寿命等准则；强度合格不等于刚度和工作精度合格。标准件、工艺与可装配性也会约束最终尺寸。' },
+      { title: '疲劳取决于循环和局部状态', body: '循环应力即使低于静态屈服强度，也可能经过大量循环产生疲劳裂纹。表面粗糙度、尺寸、缺口、残余应力、环境和可靠度会改变构件的疲劳能力。材料试样的疲劳极限不能未经修正就用于带键槽的实际零件。' },
+      { title: '简化准则需要同时说明边界', body: '以下Goodman直线用于恒幅、单轴、弹性范围且平均应力非负的教学判断。修正疲劳极限已包含题目指定的构件影响；平均应力项以抗拉强度为基准。还应另做屈服校核，变幅载荷和多轴疲劳不能由这一条直线完整描述。' },
+    ],
+    formulas: [
+      { title: '循环应力的分解', tex: String.raw`\sigma_a=\frac{\sigma_{\max}-\sigma_{\min}}2,\qquad\sigma_m=\frac{\sigma_{\max}+\sigma_{\min}}2,\qquad R=\frac{\sigma_{\min}}{\sigma_{\max}}`, condition: '同一危险点、同一应力分量的一个恒幅循环；计算R时σ_max≠0。', symbols: 'σ_a为非负应力幅，σ_m为带符号平均应力，σ_max、σ_min为最大及最小应力，单位MPa；R为循环特征，无量纲。', derivation: '最大和最小应力分别为σ_m+σ_a与σ_m−σ_a，联立两式得到均值和半极差。', mistake: '把应力幅当作最大应力或全极差，会错误估计疲劳损伤；σ_min为压应力时须保留负号。' },
+      { title: '构件疲劳极限的示意修正', tex: String.raw`\sigma_{-1,c}=\frac{k_s k_d k_r}{K_f}\sigma_{-1}`, condition: '教学用乘积修正模型；各系数必须来自同一设计方法，不能与已包含这些影响的构件疲劳极限重复使用。', symbols: 'σ_−1为光滑试样对称循环疲劳极限，σ_−1,c为构件修正值，MPa；k_s、k_d、k_r分别为表面、尺寸、可靠度因子，0至1；K_f为疲劳缺口系数，≥1。', derivation: '将降低疲劳能力的表面、尺寸和可靠度影响用乘子表示，再用缺口系数降低可承受的名义应力幅。', mistake: '把降低能力的因子放在分母，或将同一个缺口效应同时修正载荷和疲劳极限，会高估或重复削弱能力。' },
+      { title: '简化Goodman安全系数', tex: String.raw`u=\frac{\sigma_a}{\sigma_{-1,c}}+\frac{\sigma_m}{\sigma_b},\qquad n_G=\frac1u\ge n_{\mathrm{req}}`, condition: '恒幅单轴应力、σ_m≥0、弹性范围；按应力幅与均值同比例增加定义安全系数，u>0。', symbols: 'σ_b为抗拉强度，σ_a、σ_m、σ_−1,c均用MPa；u为利用率；n_G、n_req为无量纲安全系数。', derivation: '在σ_a—σ_m平面以(σ_−1,c,0)和(0,σ_b)连接失效边界；沿实际载荷射线放大n_G倍至边界，得n_Gu=1。', mistake: '仅以1/u≥1就宣称满足任意设计安全要求；必须与题目要求的n_req比较，并另验屈服。' },
+      { title: '单轴弹性屈服校核', tex: String.raw`n_y=\frac{\sigma_y}{\max(|\sigma_{\max}|,|\sigma_{\min}|)}`, condition: '单轴名义应力且题目已明确局部应力影响；有复杂应力或缺口弹塑性时应使用相应方法。', symbols: 'σ_y为屈服强度，MPa；其余应力也用MPa；n_y为静态屈服安全系数，无量纲。', derivation: '将循环中的最大绝对应力与材料屈服强度比较，得到静态载荷可放大的比例。', mistake: '把疲劳安全系数直接当作屈服安全系数，会漏检最大载荷下的一次性塑性变形。' },
+    ],
+    example: {
+      title: '教学自编｜同一循环的疲劳与屈服双重检查',
+      problem: '一零件单轴名义循环应力σ_max=150 MPa、σ_min=−50 MPa。题目直接给定构件修正疲劳极限180 MPa、抗拉强度600 MPa、屈服强度360 MPa。要求Goodman安全系数≥1.5、屈服安全系数≥1.5，判断是否通过。',
+      known: ['修正疲劳极限180 MPa已经包含本题构件影响，不再重复修正', '恒幅单轴、弹性范围，平均应力为非负', '所有材料数值均为教学给定，不代表具体材料牌号保证值'],
+      params: { max: 150, min: -50, endurance: 180, ultimate: 600 },
+      steps: [
+        { title: '保留应力符号并分解循环', why: '压应力最小值须带负号，否则平均应力与应力幅会互换。', tex: String.raw`\sigma_a=\frac{150-(-50)}2=100,\qquad\sigma_m=\frac{150+(-50)}2=50\quad(\mathrm{MPa})`, result: '应力幅100 MPa，平均拉应力50 MPa。' },
+        { title: '确认循环特征与准则范围', why: '先确认均值和循环形式，才能决定简化Goodman是否适用。', tex: String.raw`R=\frac{-50}{150}=-\frac13,\qquad\sigma_m=50\ \mathrm{MPa}\ge0`, result: '循环既有拉又有压，平均应力非负，满足本页简化教学准则的范围。' },
+        { title: '计算疲劳利用率和安全系数', why: '应力幅与平均应力同时占用材料疲劳能力。', tex: String.raw`u=\frac{100}{180}+\frac{50}{600}=\frac59+\frac1{12}=\frac{23}{36},\qquad n_G=\frac{36}{23}\approx1.5652`, result: 'n_G≈1.565≥1.5，按指定Goodman准则通过。' },
+        { title: '独立检查最大应力下的屈服', why: '疲劳通过并不能排除峰值载荷造成塑性变形。', tex: String.raw`n_y=\frac{360}{\max(150,50)}=2.4>1.5`, result: '单轴屈服检查也通过，两个结果解决不同失效问题。' },
+        { title: '说明结果的设计边界', why: '安全系数必须与载荷模型、材料数据及其他功能校核共同使用。', tex: String.raw`n_G=1.5652,\quad n_y=2.4,\quad n_{\mathrm{req}}=1.5`, result: '仅在本题教学载荷与材料假设下通过；刚度、磨损、变幅寿命和环境影响仍需另查。' },
+      ],
+      answer: 'σ_a=100 MPa，σ_m=50 MPa，R=−1/3；n_G=36/23≈1.565，n_y=2.4，均超过本题要求1.5。',
+    },
+    misconceptions: [
+      { wrong: '应力没有超过屈服强度，就不会疲劳断裂。', right: '高周循环可能在低于屈服强度时积累疲劳损伤。', reason: '局部循环塑性、缺口与裂纹扩展机制不同于一次静态屈服，静强度不能替代寿命判断。' },
+      { wrong: '平均拉应力对疲劳没有影响，只看应力幅。', right: '本页Goodman模型同时考虑应力幅和平均拉应力。', reason: '平均拉应力使裂纹更易张开，降低给定应力幅下的疲劳裕度。' },
+      { wrong: '已给构件修正疲劳极限，还要再除一次同样的缺口系数。', right: '先查明数据已包含哪些影响，再进行未包含的修正。', reason: '重复引入同一影响会使安全系数失去统一定义，造成不合理尺寸。' },
+    ],
+    questions: [
+      { id: 'fatigue-choice-01', type: 'choice', prompt: '恒幅循环σ_max=100 MPa、σ_min=−100 MPa属于哪种循环？', options: ['对称循环', '脉动拉伸循环', '恒定静应力', '平均应力100 MPa的循环'], answer: '对称循环', explanation: 'σ_m=0、R=−1，是对称循环。' },
+      { id: 'fatigue-boolean-01', type: 'boolean', prompt: '通过疲劳强度校核即可免除刚度和静态屈服校核。', options: ['正确', '错误'], answer: '错误', explanation: '疲劳、屈服和过大变形是不同失效形式，应按功能与工况分别检查。' },
+      { id: 'fatigue-fill-01', type: 'fill', prompt: 'σ_max=150 MPa、σ_min=−50 MPa时，应力幅是多少？', answer: 100, tolerance: 0, unit: 'MPa', explanation: 'σ_a=(150−(−50))/2=100 MPa。' },
+      { id: 'fatigue-calculation-01', type: 'calculation', prompt: '应力幅100 MPa、平均拉应力50 MPa，构件修正疲劳极限180 MPa、抗拉强度600 MPa，按本页简化Goodman模型求安全系数。', answer: 1.5652, tolerance: 0.002, explanation: 'n_G=1/(100/180+50/600)=36/23≈1.5652；是否合格还需与要求值比较。' },
+    ],
+  },
+  {
+    id: 'bolt', number: 9, title: '连接', shortTitle: '螺纹连接', lab: 'bolt',
+    subtitle: '用刚度分配解释预紧、工作拉力和残余夹紧力',
+    objective: '能区分螺纹公称径与计算小径，分析预紧螺栓受轴向载荷时的力分配，检查连接不分离并作含拧紧扭转影响的教学强度估算；键销和螺旋传动另设第9章专题。',
+    topics: ['连接', '螺纹', '预紧力', '相对刚度', '残余夹紧力', '螺栓总拉力', '螺纹小径', '防松', '受拉螺栓', '螺栓组', '键销专题', '螺旋传动专题'],
+    source: '陶平《机械设计基础》第2版，第9章，PDF章首页第130页（扫描件，公式系数待逐页核验）；课件第9章末页第120页列课后题9-1、9-8，仅作练习线索，不代表考试范围。', page: 130, priority: '核心实验',
+    principle: [
+      { title: '预紧建立夹紧并改变载荷路径', body: '拧紧使螺栓受拉、被连接件受压。外部轴向拉力作用后，一部分增加螺栓拉力，另一部分减小接合面的夹紧力；分配比例取决于螺栓与被连接件的轴向刚度。必须说明外载荷是每个螺栓分得的载荷还是螺栓组总载荷。' },
+      { title: '不分离是刚度模型的前提', body: '在接合面仍接触且处于线弹性时，可用相对刚度系数φ求总拉力和残余夹紧力。一旦接合面分离，原先线性分配关系不再成立；有密封要求时，即便残余力为正也可能不足，还需规定最小夹紧力。' },
+      { title: '强度与防松是不同问题', body: '受拉计算应采用螺纹计算截面，不能直接用公称直径。1.3系数是本页教学采用的、把常规拧紧时附加扭转近似折入拉应力的简化系数，不能包办疲劳、螺纹剪切或嵌入损失。静态螺纹自锁也不能保证振动工况不松动。' },
+    ],
+    formulas: [
+      { title: '轴向刚度的载荷分配', tex: String.raw`\phi=\frac{k_b}{k_b+k_m},\qquad F_b=F_0+\phi F`, condition: '单个预紧螺栓、轴向中心外载F、线弹性且接合面未分离；不含撬力和偏心弯曲。', symbols: 'k_b、k_m为螺栓与被连接件轴向刚度，N/mm；φ为无量纲相对刚度；F₀为预紧力，F为分配给单个螺栓的外拉力，F_b为螺栓总拉力，均用N。', derivation: '接合面未分离时螺栓伸长增量等于被连接件压缩量的减少，由两弹簧协调与力平衡得到ΔF_b=φF。', mistake: '把全部外力直接加到预紧力上，或把φ误解为接合面剩余力比例，会错判螺栓载荷。' },
+      { title: '残余夹紧力与分离阈值', tex: String.raw`F_c=F_0-(1-\phi)F,\qquad F_{\mathrm{sep}}=\frac{F_0}{1-\phi}`, condition: '与上述线弹性模型相同，0≤φ<1；F_c>0才保持接触，F_sep是刚好分离的理论阈值。', symbols: 'F_c为残余夹紧力，F_sep为外拉力分离阈值，F₀、F均用N；φ无量纲。', derivation: '轴向平衡为F_b=F+F_c，将总拉力公式代入；令F_c=0即得分离阈值。', mistake: '算得F_c<0后仍把它当作真实压紧力，实际接合面已分离，应切换受力模型。' },
+      { title: '含拧紧影响的计算小径', tex: String.raw`\sigma_{\mathrm{eq}}\approx\frac{1.3F_b}{\pi d_1^2/4}\le[\sigma],\qquad d_1\ge\sqrt{\frac{4\times1.3F_b}{\pi[\sigma]}}`, condition: '教学采用1.3折算系数，常规受拉紧螺栓的简化静强度估算；不代替实际拧紧扭矩及疲劳校核。', symbols: 'd₁为本模型的螺纹计算小径，mm；F_b为N；σ_eq和[σ]为MPa=N/mm²；1.3为无量纲教学简化系数。', derivation: '以螺纹小径面积计算名义拉应力，乘教学指定1.3近似计入拧紧扭转，再对直径开平方求下限。', mistake: '用M规格公称直径代替小径，或者把kN未换为N就代入，会严重低估应力或直径。' },
+    ],
+    example: {
+      title: '教学自编｜预紧螺栓的总拉力与夹紧力',
+      problem: '单个轴向受拉预紧螺栓F₀=10 kN，分配给它的外拉力F=8 kN，φ=0.25。教学给定[σ]=160 MPa，采用1.3拧紧折算系数。求总拉力、残余夹紧力和计算小径下限。',
+      known: ['接合面未分离、线弹性、无偏心和撬力', 'F₀=10000 N，F=8000 N，φ=0.25', '[σ]=160 MPa为教学给定，不代表某螺栓性能等级的选型结论'],
+      params: { f0: 10, load: 8, phi: 0.25, allowable: 160, mode: 0 },
+      steps: [
+        { title: '求外载引起的拉力增量', why: '外拉力由螺栓增载和接合面卸载共同承担。', tex: String.raw`\Delta F_b=\phi F=0.25\times8=2\ \mathrm{kN}`, result: '螺栓仅增加2 kN拉力，并非增加全部8 kN。' },
+        { title: '求总拉力与残余夹紧力', why: '两者分别决定螺栓强度和连接是否仍保持压紧。', tex: String.raw`F_b=10+2=12\ \mathrm{kN},\qquad F_c=10-(1-0.25)\times8=4\ \mathrm{kN}`, result: '总拉力12 kN，残余夹紧力4 kN>0，模型前提满足。' },
+        { title: '核对平衡与分离边界', why: '独立的力平衡可发现把φ和1−φ混淆的错误。', tex: String.raw`F_b-F_c=12-4=8=F\quad(\mathrm{kN}),\qquad F_{\mathrm{sep}}=\frac{10}{0.75}=13.3333\ \mathrm{kN}`, result: '平衡成立，8 kN外载小于理论分离阈值；密封所需夹紧力仍应另定。' },
+        { title: '将总拉力代入强度式', why: 'MPa=N/mm²，力必须换为N；计算截面采用螺纹小径。', tex: String.raw`d_1\ge\sqrt{\frac{4\times1.3\times12000}{\pi\times160}}=\sqrt{\frac{390}{\pi}}\approx11.1419\ \mathrm{mm}`, result: '计算小径至少约11.15 mm（向上取至0.01 mm），不是“选择公称M12”的结论。' },
+        { title: '用假定的实际小径复核', why: '选定标准规格后须用其真实计算截面返回校核，不能只比较公称尺寸。', tex: String.raw`d_1=12\ \mathrm{mm}\ \Longrightarrow\ \sigma_{\mathrm{eq}}=\frac{1.3\times12000}{\pi\times12^2/4}\approx137.93\ \mathrm{MPa}<160\ \mathrm{MPa}`, result: '若某选定连接的实际计算小径为12 mm，则本项简化强度通过；本例不指定标准螺纹型号。' },
+      ],
+      answer: 'F_b=12 kN，F_c=4 kN，理论分离外载13.33 kN；d₁下限约11.1419 mm，标准规格须查真实小径或规定的应力面积。',
+    },
+    misconceptions: [
+      { wrong: '螺栓工作拉力就是F₀+F。', right: '未分离的线弹性模型中为F₀+φF。', reason: '外力的一部分通过减小被连接件压紧力来平衡，未全部转化为螺栓增载。' },
+      { wrong: '残余夹紧力算成负数也可继续按原公式设计。', right: '负值表明未分离假设已失效，应按分离后受力分析。', reason: '普通接合面不能传递负的压紧力，分离后刚度和载荷分配发生变化。' },
+      { wrong: '计算d₁≈11.14 mm，所以公称直径12 mm必定足够。', right: '应查标准规格对应的小径或规定应力面积。', reason: '公称直径包含螺纹齿顶，危险截面的承载面积明显更小，直接比较会不安全。' },
+    ],
+    questions: [
+      { id: 'bolt-choice-01', type: 'choice', prompt: '预紧螺栓接合面尚未分离，外拉力F使螺栓增加的拉力是多少？', options: ['φF', 'F₀+F', '(1−φ)F', 'F₀−F'], answer: 'φF', explanation: 'φ由轴向刚度比决定，外力另有(1−φ)F用于减小接合面压紧力。' },
+      { id: 'bolt-boolean-01', type: 'boolean', prompt: '螺纹静态自锁就能保证任何振动工况都不松动。', options: ['正确', '错误'], answer: '错误', explanation: '振动、横向滑移和预紧力损失可能导致松动，应按实际工况选择防松措施。' },
+      { id: 'bolt-fill-01', type: 'fill', prompt: 'F₀=10 kN、F=8 kN、φ=0.25，残余夹紧力是多少？', answer: 4, tolerance: 0.001, unit: 'kN', explanation: 'F_c=10−(1−0.25)×8=4 kN。' },
+      { id: 'bolt-calculation-01', type: 'calculation', prompt: '螺栓总拉力12000 N，[σ]=160 MPa，按1.3拧紧折算系数计算小径理论下限，保留两位小数。', answer: 11.14, tolerance: 0.02, unit: 'mm', explanation: 'd₁=√[4×1.3×12000/(π×160)]=√(390/π)≈11.1419 mm；设计取值必须向上选且核对真实截面。' },
+    ],
+  },
+  {
+    id: 'key', number: '9·专题', title: '键连接与销连接', shortTitle: '键销专题', lab: 'key',
+    subtitle: '把传递转矩转化为侧面挤压与截面剪切',
+    objective: '能根据轴径选查键截面，区分圆头和方头平键的有效长度，完成普通平键挤压与教学剪切检查，并识别销的单剪、双剪及定位用途。',
+    topics: ['键连接', '普通平键', '圆头平键', '有效长度', '挤压', '剪切', '花键', '销连接', '双剪', '定位销', '连接专题'],
+    source: '教材，第9章（扫描件，公式系数待逐页核验）；键销作为第9章专题，page为本章PDF首页，并非键销节首页', page: 130, priority: '综合设计',
+    principle: [
+      { title: '普通平键由侧面传递转矩', body: '普通平键靠键侧面与轴槽、轮毂槽接触传递周向力，顶面通常留有间隙，不能按楔紧摩擦传递转矩理解。截面宽b、高h一般按轴径查标准，长度结合轮毂长度和承载校核选择。平键也不能自行代替可靠的轴向定位结构。' },
+      { title: '公称长度与有效工作长度不同', body: '圆头A型平键两端圆弧不能都按完整矩形工作侧面计入，常用教学取有效长度l=L−b；方头B型通常取l=L。普通平键的有效承压高度近似k=h/2，实际槽深、倒角和配合可能改变有效接触。挤压与剪切应分别明确面积。' },
+      { title: '销的受力先看连接结构', body: '定位销主要保证装配位置，连接销可能承担剪切，安全销还可用于过载保护。单剪或双剪由载荷跨越几个剪切面决定；双剪式假设两剪切面均匀分担。除销剪切外，还应检查孔壁承压、销弯曲和零件边缘撕裂。' },
+    ],
+    formulas: [
+      { title: '由转矩求键的周向力', tex: String.raw`F_t=\frac{2T}{d}`, condition: '单个普通平键传递转矩，周向力作用半径近似为轴半径；若T用N·m，需先乘1000。', symbols: 'F_t为N；T为N·mm；d为轴径，mm。', derivation: '转矩平衡T=F_t(d/2)，移项得到周向力。', mistake: '把轴径当力臂而漏掉2，或将N·m与mm直接混用，会成倍或千倍改变载荷。' },
+      { title: '平键挤压强度', tex: String.raw`\sigma_p=\frac{F_t}{kl}=\frac{2T}{dkl}\le[\sigma_p],\qquad k\approx\frac h2`, condition: '普通平键侧面均匀承压的教学简化；圆头A型取l=L−b，方头B型取l=L；本页不计端部不均匀。', symbols: 'σ_p与[σ_p]为MPa；k为有效承压高度，l为有效工作长度，h、L、b、d均用mm；T为N·mm。', derivation: '平均挤压应力等于周向力除以承压投影面积kl，再代入F_t=2T/d。', mistake: '用bl作为承压面积或将圆头全长L直接代入，会与侧面承压的物理面积不一致。' },
+      { title: '平键的教学剪切检查', tex: String.raw`\tau=\frac{F_t}{bl}=\frac{2T}{dbl}\le[\tau]`, condition: '单键，均匀剪应力的简化；普通标准平键常以挤压为主，本式用于理解独立的剪切失效。', symbols: 'τ、[τ]为MPa；b为键宽，l为有效工作长度，d为轴径，mm；T为N·mm。', derivation: '取沿键底部附近的剪切面面积bl，平均剪应力为周向力除以该面积。', mistake: '把剪切与挤压许用值互换，或只通过剪切就断言连接合格，会漏掉较常见的侧面压溃。' },
+      { title: '连接销的平均剪应力', tex: String.raw`\tau_{\mathrm{pin}}=\frac{F}{j\pi d_p^2/4}`, condition: '实心圆销，j个同等受力的剪切面；j=1为单剪、j=2为对称双剪，忽略间隙弯曲。', symbols: 'F为销承担的总横向力，N；d_p为销径，mm；j为剪切面数，无量纲；τ_pin为MPa。', derivation: '圆截面单个剪切面积为πd_p²/4，多剪切面在均分载荷假设下并联承载。', mistake: '看到两片连接件就机械地取双剪，或遗漏销的孔壁承压和弯曲检查。' },
+    ],
+    example: {
+      title: '教学自编｜圆头平键的有效长度与双重校核',
+      problem: '轴径d=40 mm，转矩T=100 N·m，教学选用圆头A型平键b=12 mm、h=8 mm、L=60 mm。给定[σ_p]=40 MPa、[τ]=30 MPa，按k=h/2和均匀载荷假设校核。',
+      known: ['T=100000 N·mm；单键传递全部转矩', '圆头A型有效长度l=L−b；k=h/2', '尺寸与许用值均为教学指定，标准截面、槽深和轮毂长度需实际查表'],
+      params: { torque: 100, diameter: 40, b: 12, h: 8, length: 48 },
+      steps: [
+        { title: '确定有效长度与承压高度', why: '两端圆弧不能按全矩形侧面计入，承压高度也不是完整键高。', tex: String.raw`l=60-12=48\ \mathrm{mm},\qquad k=\frac82=4\ \mathrm{mm}`, result: '有效承压面积为4×48=192 mm²。' },
+        { title: '由转矩求周向力', why: '挤压与剪切都由同一个传递转矩产生的周向力引起。', tex: String.raw`F_t=\frac{2\times100000}{40}=5000\ \mathrm{N}`, result: '键传递5000 N周向力。' },
+        { title: '检查侧面挤压', why: '普通平键常以侧面压溃为主要承载限制。', tex: String.raw`\sigma_p=\frac{5000}{4\times48}=\frac{625}{24}\approx26.0417\ \mathrm{MPa}<40\ \mathrm{MPa}`, result: '按指定均匀承压模型，挤压强度通过。' },
+        { title: '独立检查剪切', why: '剪切面与承压面不同，应使用各自面积和许用应力。', tex: String.raw`\tau=\frac{5000}{12\times48}=\frac{625}{72}\approx8.6806\ \mathrm{MPa}<30\ \mathrm{MPa}`, result: '剪切强度也通过，不能用剪切结果替代前一步挤压检查。' },
+        { title: '反求最低有效长度并检查结构', why: '反求长度可独立核对结果，并说明长度与实际轮毂的关系。', tex: String.raw`l_{\min,p}=\frac{5000}{4\times40}=31.25,\quad l_{\min,\tau}=\frac{5000}{12\times30}\approx13.89,\quad48>31.25\quad(\mathrm{mm})`, result: '本模型由挤压控制；仍需确认轮毂能够容纳60 mm公称键长，并另验轴的键槽削弱与轴向定位。' },
+      ],
+      answer: 'l=48 mm，F_t=5000 N，σ_p≈26.04 MPa，τ≈8.68 MPa；按教学许用值两项通过，最低有效长度由挤压控制。',
+    },
+    misconceptions: [
+      { wrong: '圆头平键计算长度总是公称全长L。', right: '本页A型圆头平键取l=L−b，B型方头取l=L。', reason: '圆弧端部不能按完整矩形工作侧面承载，用全长会高估有效面积。' },
+      { wrong: '普通平键靠顶面压紧摩擦传递转矩，同时保证轴向固定。', right: '普通平键主要靠侧面承压传矩，轴向固定应另设结构。', reason: '顶面间隙和侧面配合决定其工作机理，误按摩擦或轴向定位设计会丢失可靠载荷路径。' },
+      { wrong: '双剪销的两个剪切面各承受全部总力F。', right: '对称均载假设下每面承担F/2。', reason: '总力在两个剪切面间分配，既不能重复施加总力，也不能忽略偏载、孔壁承压和销弯曲。' },
+    ],
+    questions: [
+      { id: 'key-choice-01', type: 'choice', prompt: '普通平键在正常配合下主要通过什么传递转矩？', options: ['键的侧面承压', '键顶面的楔紧摩擦', '轴端面的摩擦', '键自身的轴向拉力'], answer: '键的侧面承压', explanation: '普通平键主要工作侧面传递周向力，与楔键的楔紧机理不同。' },
+      { id: 'key-boolean-01', type: 'boolean', prompt: '普通平键挤压强度通过后，轴的键槽削弱就无需另作考虑。', options: ['正确', '错误'], answer: '错误', explanation: '键自身的承压与轴上键槽引起的截面削弱、应力集中是不同校核问题。' },
+      { id: 'key-fill-01', type: 'fill', prompt: '对称双剪连接销有多少个承受剪切的截面？', answer: 2, tolerance: 0, unit: '个', explanation: '双剪定义为两个承载剪切面，理想对称时各承担总力的一半。' },
+      { id: 'key-calculation-01', type: 'calculation', prompt: '圆头A型平键d=40 mm、T=100 N·m、b=12 mm、h=8 mm、L=60 mm，按l=L−b、k=h/2求平均挤压应力。', answer: 26.04, tolerance: 0.02, unit: 'MPa', explanation: 'F_t=2×100000/40=5000 N，l=48 mm，k=4 mm，σ_p=5000/(4×48)=26.0417 MPa。' },
+      { id: 'key-calculation-02', type: 'calculation', prompt: '教学自编：实心圆销直径10 mm，总横向力10000 N，两个剪切面对称均载。求平均剪应力，忽略销弯曲。', answer: 63.66, tolerance: 0.02, unit: 'MPa', explanation: 'τ=10000/[2×π×10²/4]=200/π≈63.662 MPa；孔壁承压和弯曲仍应另查。' },
+    ],
+  },
+]

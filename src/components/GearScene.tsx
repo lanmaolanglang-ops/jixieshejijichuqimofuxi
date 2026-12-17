@@ -1,0 +1,26 @@
+import { useMemo } from 'react'
+import * as E from '../engine'
+import {gearPairAngles} from '../engine/extra'
+import {helicalGearPath} from '../engine/visualGeometry'
+import {ConeGearScene} from './ConeGearScene'
+import { C,Label,Arrow,Dimension,Joint,fmt,type SceneProps } from './drawing'
+export function GearScene({p,angle,view,selected,onSelect}:SceneProps){
+ const strength=p.width!==undefined,kind=strength?0:p.kind||0,beta=kind===1?p.beta:0,alpha=p.alpha||20
+ const g=E.gearGeometry(p.m,p.z1,p.z2,alpha,beta),mt=p.m/Math.cos(beta*Math.PI/180),at=Math.atan(Math.tan(alpha*Math.PI/180)/Math.cos(beta*Math.PI/180))*180/Math.PI
+ const d1=useMemo(()=>helicalGearPath(p.z1,p.m,alpha,beta),[p.z1,p.m,alpha,beta]),d2=useMemo(()=>helicalGearPath(p.z2,p.m,alpha,beta),[p.z2,p.m,alpha,beta])
+ const scale=Math.min(2.55,610/(g.d1+g.d2+4*mt),152/(Math.max(g.d1,g.d2)/2+mt)),r1=g.d1/2*scale,r2=g.d2/2*scale,cy=205,x1=400-r2,x2=400+r1,px=x1+r1
+ const phases=gearPairAngles(p.z1,p.z2,angle),rot1=phases.driver*180/Math.PI,rot2=phases.driven*180/Math.PI
+ const f=E.gearForces(p.power,p.rpm,g.d1,alpha,beta),forces=view==='受力',circles=view==='几何'||view==='结构',failure=strength?(p.failure===0?1:p.failure===1?2:3):p.failure
+ const rad=at*Math.PI/180,pb=Math.PI*mt*Math.cos(rad)*scale,before=(Math.sqrt((g.da2/2)**2-(g.db2/2)**2)-g.d2/2*Math.sin(rad))*scale,after=(Math.sqrt((g.da1/2)**2-(g.db1/2)**2)-g.d1/2*Math.sin(rad))*scale
+ const contacts=Array.from({length:5},(_,i)=>(angle*(g.db1/2)*scale)%pb+(i-2)*pb).filter(v=>v>=-before&&v<=after)
+ const choose=(v:string)=>({role:'button',tabIndex:0,'aria-label':`识别${v}`,onClick:()=>onSelect(v),onKeyDown:(e:React.KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(v)}}})
+ if(kind===2)return <ConeGearScene p={p} angle={angle} view={view} selected={selected} onSelect={onSelect}/>
+ return <g><line x1={65} x2={735} y1={cy} y2={cy} stroke={C.ref} strokeDasharray="9 5 2 5"/>
+  {[{x:x1,r:r1,d:d1,rot:rot1,z:p.z1,color:C.input,name:'主动轮'},{x:x2,r:r2,d:d2,rot:rot2,z:p.z2,color:C.output,name:'从动轮'}].map((o,i)=><g key={o.name} {...choose(o.name)} className="selectable-part"><g transform={`translate(${o.x} ${cy}) scale(${scale}) rotate(${o.rot})`}><path d={o.d} fill={o.color} fillOpacity={selected===o.name?.4:.18} stroke={o.color} strokeWidth={1.5/scale} strokeLinejoin="round"/><circle r={(i?g.d2:g.d1)*.29} fill={C.base} stroke={o.color} strokeWidth={1/scale}/>{Array.from({length:4},(_,j)=><path key={j} d={`M0 ${-(i?g.d2:g.d1)*.12} L0 ${-(i?g.d2:g.d1)*.25}`} transform={`rotate(${j*90})`} stroke={o.color} strokeWidth={6/scale} strokeLinecap="round"/>)}<circle r="9" fill={C.base} stroke={o.color} strokeWidth={2/scale}/><path d="M-4 -8v5h8v-5" stroke={o.color} fill="none" strokeWidth={1/scale}/>{beta>0&&Array.from({length:8},(_,j)=><path key={j} d={`M${-(i?g.d2:g.d1)*.3} ${j*3-12}q${(i?g.d2:g.d1)*.3} 16 ${(i?g.d2:g.d1)*.6} 0`} stroke={o.color} strokeWidth={.6/scale} opacity=".5"/>)}</g>{circles&&<><circle cx={o.x} cy={cy} r={o.r} fill="none" stroke={o.color} strokeDasharray="8 4"/><circle cx={o.x} cy={cy} r={(i?g.da2:g.da1)/2*scale} fill="none" stroke={C.ref} strokeDasharray="2 5"/><circle cx={o.x} cy={cy} r={(i?g.df2:g.df1)/2*scale} fill="none" stroke={C.ref} strokeDasharray="3 4"/><circle cx={o.x} cy={cy} r={(i?g.db2:g.db1)/2*scale} fill="none" stroke={C.blue} opacity=".7"/></>}<Joint x={o.x} y={cy} color={o.color}/><Label x={o.x} y={cy-o.r-28} color={o.color}>{o.name} · z{i?'₂':'₁'}={o.z}</Label><Label x={o.x} y={cy+o.r+34} color={o.color} size={12}>{i?'逆时针':'顺时针'} · {fmt((i?p.rpm/g.ratio:p.rpm),1)} r/min</Label></g>)}
+  {circles&&<g><line x1={px-before*Math.sin(rad)-30} y1={cy-before*Math.cos(rad)-80} x2={px+after*Math.sin(rad)+30} y2={cy+after*Math.cos(rad)+80} stroke={C.force} strokeWidth="1.5" strokeDasharray="5 4"/>{contacts.map((v,i)=><circle key={i} cx={px+v*Math.sin(rad)} cy={cy+v*Math.cos(rad)} r="4" fill={C.force}/>)}<Label x={px+50} y={cy-115} size={12} color={C.force}>啮合线</Label><circle cx={px} cy={cy} r="3" fill={C.ink}/><Label x={px-15} y={cy+20} size={12}>P</Label></g>}
+  {forces&&<><Arrow x1={px} y1={cy} x2={px} y2={cy-105} label={`Fₜ=${fmt(f.Ft,0)} N`} offset={-68}/><Arrow x1={px} y1={cy} x2={px-85} y2={cy} label={`Fᵣ=${fmt(f.Fr,0)} N`} offset={-30}/>{beta>0&&<><circle cx={px+65} cy={cy+60} r="9" fill={C.base} stroke={C.force}/><path d={`M${px+60} ${cy+55}l10 10m0 -10l-10 10`} stroke={C.force}/><Label x={px+110} y={cy+85} size={12} color={C.force}>Fₐ={fmt(f.Fa,0)} N</Label></>}<Label x={400} y={31} color={C.force}>主动轮所受啮合反力 · 右旋斜齿示例</Label></>}
+  {!!failure&&<g transform={`translate(${x1} ${cy}) rotate(${rot1})`}>{failure===1?Array.from({length:8},(_,i)=><circle key={i} cx={r1-2-(i%3)*3} cy={i*2-9} r="1.8" fill={C.force}/>):failure===2?<path d={`M${r1-6} 0l-6 4 2 3-7 5`} fill="none" stroke={C.force} strokeWidth="3"/>:<path d={`M${r1-5} -10l8 15m-9 -12l7 15`} stroke={C.force} strokeWidth="3"/>}</g>}
+  <Dimension x1={x1} x2={x2} y={391} from={cy+25} label={`中心距 a = ${fmt(g.center)} mm`}/>
+  {failure?<Label x={400} y={428} color={C.force} size={12}>{['','点蚀：齿面循环接触疲劳，示意位置不表示预测寿命','齿根弯曲疲劳：裂纹通常从受拉齿根过渡区起始','胶合与磨损：润滑和温升条件不可忽略'][failure]}</Label>:<Label x={400} y={428} color={C.muted} size={12}>点击识别构件 · 实线：基圆　长虚线：分度圆　点线：齿顶/齿根圆</Label>}
+ </g>
+}

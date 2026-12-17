@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+public/materials/
+
+# Local tooling and environment files
+.impeccable/
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
